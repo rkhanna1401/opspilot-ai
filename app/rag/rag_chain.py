@@ -1,0 +1,27 @@
+from app.rag.prompt import RAG_PROMPT
+from app.core.ports.chat_model import BaseChatModel
+from app.core.ports.retriever import BaseRetriever
+
+
+class RAGChain:
+
+    def __init__(
+        self,
+        retriever: BaseRetriever,
+        llm: BaseChatModel,
+    ):
+
+        self.retriever = retriever
+        self.llm = llm
+    
+    def invoke(self, question: str):
+        documents = self.retriever.retrieve(question)
+
+        context = "\n\n".join(document.page_content for document in documents)
+
+        prompt = RAG_PROMPT.invoke({
+            "context":context,
+            "question":question
+
+        })
+        return self.llm.provider.invoke(prompt)
