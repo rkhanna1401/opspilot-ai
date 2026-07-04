@@ -1,6 +1,7 @@
 from langchain_text_splitters import RecursiveCharacterTextSplitter
+from app.core.ports.splitter import BaseSplitter
 
-class LangChainSplitter:
+class LangChainRecursiveTextSplitter(BaseSplitter):
 
     # Defines a splitter with chunk_size and overlap values
     def __init__(self, chunk_size:int = 1000, chunk_overlap:int=200):

@@ -1,5 +1,5 @@
-from app.langchain.adapters.loaders import LangChainLoader
-from app.langchain.adapters.splitter import LangChainSplitter
+from app.langchain.adapters.pdf_loader import LangChainLoader
+from app.langchain.adapters.recursive_text_splitter import LangChainSplitter
 
 documents = LangChainLoader.load_pdf(
     "samples/pdf/kubernetes_runbook.pdf"

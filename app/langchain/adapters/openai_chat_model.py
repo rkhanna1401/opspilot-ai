@@ -5,7 +5,7 @@ from app.core.ports.chat_model import BaseChatModel
 
 load_dotenv()
 
-class LangChainChatModel(BaseChatModel):
+class LangChainOpenAIChatModel(BaseChatModel):
 
     def __init__(self,
                  model:str=CHAT_MODEL, temperature:float=0):

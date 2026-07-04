@@ -11,7 +11,7 @@ from app.core.config import (
 )
 
 
-class LangChainVectorStore(BaseVectorStore):
+class LangChainQdrantVectorStore(BaseVectorStore):
 
     def __init__(
         self,

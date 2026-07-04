@@ -24,4 +24,4 @@ class RAGChain:
             "question":question
 
         })
-        return self.llm.provider.invoke(prompt)
+        return self.llm.invoke(prompt)

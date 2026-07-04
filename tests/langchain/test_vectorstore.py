@@ -1,7 +1,7 @@
-from app.langchain.adapters.embeddings import LangChainEmbeddings
-from app.langchain.adapters.loaders import LangChainLoader
-from app.langchain.adapters.splitter import LangChainSplitter
-from app.langchain.adapters.vectorstore import LangChainVectorStore
+from app.langchain.adapters.openai_embeddings import LangChainEmbeddings
+from app.langchain.adapters.pdf_loader import LangChainLoader
+from app.langchain.adapters.recursive_text_splitter import LangChainSplitter
+from app.langchain.adapters.qdrant_vectorstore import LangChainVectorStore
 
 documents = LangChainLoader.load_pdf(
     "samples/pdf/kubernetes_runbook.pdf"

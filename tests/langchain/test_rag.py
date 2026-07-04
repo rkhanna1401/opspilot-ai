@@ -1,12 +1,12 @@
-from app.rag.chat_model import LangChainChatModel
-from app.langchain.adapters.embeddings import LangChainEmbeddings
-from app.langchain.adapters.vectorstore import LangChainVectorStore
+from app.langchain.adapters.openai_chat_model import LangChainChatModel
+from app.langchain.adapters.openai_embeddings import LangChainOpenAIEmbeddings
+from app.langchain.adapters.qdrant_vectorstore import LangChainQdrantVectorStore
 from app.rag.rag_chain import RAGChain
 from app.rag.retriever import Retriever
 
-embedder = LangChainEmbeddings()
+embedder = LangChainOpenAIEmbeddings()
 
-store = LangChainVectorStore(
+store = LangChainQdrantVectorStore(
     embedder.provider
 )
 

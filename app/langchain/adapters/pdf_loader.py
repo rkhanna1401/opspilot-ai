@@ -1,6 +1,7 @@
 from langchain_community.document_loaders import PyPDFLoader
+from app.core.ports.loader import BaseLoader
 
-class LangChainLoader:
+class LangChainPDFLoader(BaseLoader):
 
     @staticmethod
     def load_pdf(path:str):

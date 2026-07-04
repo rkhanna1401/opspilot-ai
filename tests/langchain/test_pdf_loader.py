@@ -1,4 +1,4 @@
-from app.langchain.adapters.loaders import LangChainLoader
+from app.langchain.adapters.pdf_loader import LangChainLoader
 
 documents = LangChainLoader.load_pdf(
     "samples/pdf/kubernetes_runbook.pdf"

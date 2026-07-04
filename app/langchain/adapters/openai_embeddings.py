@@ -7,7 +7,7 @@ load_dotenv()
 
 
 
-class LangChainEmbeddings(BaseEmbeddings):
+class LangChainOpenAIEmbeddings(BaseEmbeddings):
 
     def __init__(
             self
