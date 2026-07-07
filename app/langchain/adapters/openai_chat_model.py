@@ -2,6 +2,8 @@ from dotenv import load_dotenv
 from app.core.config import CHAT_MODEL
 from langchain_openai import ChatOpenAI
 from app.core.ports.chat_model import BaseChatModel
+from langchain_core.messages import BaseMessage
+
 
 load_dotenv()
 
@@ -17,3 +19,8 @@ class LangChainOpenAIChatModel(BaseChatModel):
     @property
     def provider(self):
         return self.llm
+    
+
+    def invoke(self, prompt):
+        response = self.llm.invoke(prompt)
+        return response

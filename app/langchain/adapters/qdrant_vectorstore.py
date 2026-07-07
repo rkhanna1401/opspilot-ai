@@ -2,7 +2,7 @@ from langchain_qdrant import QdrantVectorStore
 from qdrant_client import QdrantClient
 from app.core.ports.vectorstore import BaseVectorStore
 from langchain_core.documents import Document
-from langchain_core.embeddings import Embeddings
+from app.core.ports.embeddings import BaseEmbeddings
 
 from app.core.config import (
     COLLECTION_NAME,
@@ -15,7 +15,7 @@ class LangChainQdrantVectorStore(BaseVectorStore):
 
     def __init__(
         self,
-        embedding_model: Embeddings,
+        embedding_model: BaseEmbeddings,
     ):
 
         self.client = QdrantClient(
@@ -24,10 +24,10 @@ class LangChainQdrantVectorStore(BaseVectorStore):
         )
 
         self.vectorstore = QdrantVectorStore(
-            client=self.client,
-            collection_name=COLLECTION_NAME,
-            embedding=embedding_model,
-        )
+        client=self.client,
+        collection_name=COLLECTION_NAME,
+        embedding=embedding_model.provider,
+    )
 
     def add_documents(
         self,
