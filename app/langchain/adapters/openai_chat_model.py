@@ -7,6 +7,7 @@ from langchain_core.messages import BaseMessage
 
 load_dotenv()
 
+# Adapter over OpenAI Chat API.
 class LangChainOpenAIChatModel(BaseChatModel):
 
     def __init__(self,
@@ -21,6 +22,6 @@ class LangChainOpenAIChatModel(BaseChatModel):
         return self.llm
     
 
-    def invoke(self, prompt):
+    def invoke(self, prompt) -> str:
         response = self.llm.invoke(prompt)
-        return response
+        return response.content

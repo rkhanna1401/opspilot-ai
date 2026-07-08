@@ -1,7 +1,9 @@
 from langchain_core.documents import Document
-from app.core.ports.retriever import BaseRetriever
+from app.core.ports.base_retriever import BaseRetriever
 
+# High-level retrieval service.
 
+# Calls Vector Store.
 class Retriever(BaseRetriever):
 
     def __init__(self, vector_store):

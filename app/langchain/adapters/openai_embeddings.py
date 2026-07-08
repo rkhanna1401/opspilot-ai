@@ -5,8 +5,11 @@ from app.core.ports.embeddings import BaseEmbeddings
 
 load_dotenv()
 
+# Creates embeddings.
+# Used during:
 
-
+# ingestion
+# query embedding
 class LangChainOpenAIEmbeddings(BaseEmbeddings):
 
     def __init__(

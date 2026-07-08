@@ -3,9 +3,7 @@ from langchain_core.documents import Document
 
 
 class RAGState(TypedDict):
-
     question: str
-
-    documents: list[Document]
-
+    tool: str
+    context: str
     answer: str

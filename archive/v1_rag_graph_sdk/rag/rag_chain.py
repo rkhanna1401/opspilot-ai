@@ -1,6 +1,6 @@
 from app.rag.prompt import RAG_PROMPT
 from app.core.ports.chat_model import BaseChatModel
-from app.core.ports.retriever import BaseRetriever
+from app.core.ports.base_retriever import BaseRetriever
 from app.core.ports.base_rag import BaseRAG
 
 class RAGChain(BaseRAG):

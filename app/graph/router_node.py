@@ -1,7 +1,21 @@
-from app.graph.state import RAGState
-from app.graph.route import Route
+from app.graph.rag_state import RAGState
+from archive.v1_rag_graph_sdk.graph.route import Route
 from app.core.ports.chat_model import BaseChatModel
-from app.graph.router_prompt import ROUTER_PROMPT
+from app.rag.router_prompt import ROUTER_PROMPT
+
+# Responsibility: Chooses which tool should answer the question.
+#
+# Example:
+# Hi
+# ↓
+
+# end
+
+# OOMKilled?
+
+# ↓
+
+# search_documents
 
 class RouterNode:
 
@@ -9,15 +23,20 @@ class RouterNode:
         self.llm = llm
 
     def __call__(self, state: RAGState) -> RAGState:
-        return state
-    
-
-    def route_question(self,state: RAGState) -> Route:
 
         prompt = ROUTER_PROMPT.invoke(
-            {
-            "question": state["question"]
-            }
+            {"question": state["question"]}
         )
+
         response = self.llm.invoke(prompt)
-        return Route(response.content.strip().lower())
+        print(f"Router selected: [{response}]")
+        state["tool"] = response.strip().lower()
+
+        return state
+    
+    def route_question(self, state: RAGState) -> str:
+
+       if state["tool"] == "search_documents":
+            return "tool"
+
+       return "end"

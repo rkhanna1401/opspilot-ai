@@ -1,4 +1,4 @@
-# ADR-004: Constructor-Based Dependency Injection
+# ADR-006: Constructor-Based Dependency Injection
 
 ## Status
 

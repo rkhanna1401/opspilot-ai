@@ -604,7 +604,7 @@ app/
 | v0.1 | Raw SDK RAG |
 | v0.2 | Enterprise LangChain RAG |
 | v0.3 | Clean Architecture Refactoring |
-| v0.4 | Agentic AI (Current) |
+| v0.4 | Agentic AI  |
 | v0.5 | LangGraph |
 | v0.6 | Multi-Tool Agent |
 | v0.7 | Memory |

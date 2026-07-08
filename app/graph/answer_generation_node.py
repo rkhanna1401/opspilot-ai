@@ -1,9 +1,10 @@
-from app.graph.state import RAGState
+from app.graph.rag_state import RAGState
 from app.core.ports.chat_model import BaseChatModel
 from app.rag.prompt import RAG_PROMPT
 from app.graph.base_node import BaseNode
 
 
+# Responsibility: Uses the retrieved context and asks the LLM to produce the final answer.
 class AnswerGenerationNode(BaseNode):
 
     def __init__(
@@ -17,11 +18,12 @@ class AnswerGenerationNode(BaseNode):
         state: RAGState,
     ) -> RAGState:
 
-        context = "\n\n".join(
-            document.page_content
-            for document in state["documents"]
-        )
-
+        # context = "\n\n".join(
+        #     document.page_content
+        #     for document in state["documents"]
+        # )
+        context = state["context"]
+        print(f"Context:\n{state['context']}")
 # This does NOT call the LLM. When this called it simply becomes
 # You are an expert assistant.
 

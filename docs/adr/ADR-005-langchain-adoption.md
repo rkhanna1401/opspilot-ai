@@ -1,4 +1,4 @@
-# ADR-003: Adopt LangChain as the Infrastructure Layer
+# ADR-005: Adopt LangChain as the Infrastructure Layer
 
 ## Status
 

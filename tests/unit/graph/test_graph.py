@@ -18,7 +18,4 @@ print(graph.invoke("Hi"))
 print("\n----- RAG -----")
 response = graph.invoke("What is OOMKilled?")
 
-print(response.content)
-
-print("\n----- Metadata -----")
-print(response.response_metadata)
+print(response)

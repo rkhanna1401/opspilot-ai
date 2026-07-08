@@ -12,5 +12,5 @@ class BaseChatModel(Protocol):
     def invoke(
         self,
         prompt,
-    ) -> BaseMessage:
+    ) -> str:
         ...

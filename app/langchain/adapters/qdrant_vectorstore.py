@@ -10,7 +10,9 @@ from app.core.config import (
     QDRANT_PORT,
 )
 
-
+# Adapter around LangChain's Qdrant implementation.
+# Calls
+# similarity_search()
 class LangChainQdrantVectorStore(BaseVectorStore):
 
     def __init__(

@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from app.graph.state import RAGState
+from app.graph.rag_state import RAGState
 
 class BaseNode(ABC):
 

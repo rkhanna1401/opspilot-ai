@@ -1,5 +1,5 @@
 from langchain_core.tools import tool
-from app.services.search_documents import SearchDocumentsTool
+from app.tools.search_documents_tool import SearchDocumentsTool
 
 class LangChainSearchDocumentsTool:
     def __init__(self,searchTool:SearchDocumentsTool):
