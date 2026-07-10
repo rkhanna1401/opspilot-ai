@@ -1,17 +1,13 @@
-from dotenv import load_dotenv
-from app.core.config import CHAT_MODEL
+from app.core.config.settings import settings
 from langchain_openai import ChatOpenAI
-from app.core.ports.chat_model import BaseChatModel
-from langchain_core.messages import BaseMessage
+from app.core.ports.base_chat_model import BaseChatModel
 
-
-load_dotenv()
 
 # Adapter over OpenAI Chat API.
 class LangChainOpenAIChatModel(BaseChatModel):
 
     def __init__(self,
-                 model:str=CHAT_MODEL, temperature:float=0):
+                 model:str=settings.CHAT_MODEL, temperature:float=0):
         self.llm = ChatOpenAI(
             model=model,
             temperature=temperature

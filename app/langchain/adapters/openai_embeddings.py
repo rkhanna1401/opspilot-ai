@@ -1,5 +1,5 @@
 from langchain_openai import OpenAIEmbeddings
-from app.core.config import MODEL
+from app.core.config.settings import settings
 from dotenv import load_dotenv
 from app.core.ports.embeddings import BaseEmbeddings
 
@@ -16,7 +16,7 @@ class LangChainOpenAIEmbeddings(BaseEmbeddings):
             self
     ):
         self.embedding_model = OpenAIEmbeddings(
-            model=MODEL
+            model=settings.EMBEDDING_MODEL
         )
 
     

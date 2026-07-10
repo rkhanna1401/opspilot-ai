@@ -1,5 +1,7 @@
 from abc import ABC, abstractmethod
 
+from app.models.tool_result import ToolResult
+
 
 class BaseTool(ABC):
 
@@ -9,5 +11,11 @@ class BaseTool(ABC):
         pass
 
     @abstractmethod
-    def execute(self, *args, **kwargs):
-        pass
+    def execute(
+        self,
+        action: str,
+        input: dict,
+    ) -> ToolResult:
+        """
+        Execute a tool action.
+    """

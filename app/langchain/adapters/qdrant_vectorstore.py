@@ -3,12 +3,7 @@ from qdrant_client import QdrantClient
 from app.core.ports.vectorstore import BaseVectorStore
 from langchain_core.documents import Document
 from app.core.ports.embeddings import BaseEmbeddings
-
-from app.core.config import (
-    COLLECTION_NAME,
-    QDRANT_HOST,
-    QDRANT_PORT,
-)
+from app.core.config.settings import settings
 
 # Adapter around LangChain's Qdrant implementation.
 # Calls
@@ -21,13 +16,13 @@ class LangChainQdrantVectorStore(BaseVectorStore):
     ):
 
         self.client = QdrantClient(
-            host=QDRANT_HOST,
-            port=QDRANT_PORT,
+            host=settings.QDRANT_HOST,
+            port=settings.QDRANT_PORT,
         )
 
         self.vectorstore = QdrantVectorStore(
         client=self.client,
-        collection_name=COLLECTION_NAME,
+        collection_name=settings.COLLECTION_NAME,
         embedding=embedding_model.provider,
     )
 

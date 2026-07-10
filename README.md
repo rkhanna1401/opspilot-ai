@@ -404,7 +404,7 @@ Examples:
 
 ---
 
-# Phase 6 — DevOps AI
+# Phase 6 — Enterprise Tooling
 
 ## Objective
 
@@ -473,56 +473,91 @@ build specialized agents.
 
 Examples
 
-Planner Agent
-
-↓
-
 Deployment Agent
 
-↓
+Responsible for:
 
-Security Agent
+- Build
+- Deploy
+- Verify
+- Rollback
 
-↓
+-------------------------
 
-Observability Agent
+Cluster Health Agent
 
-↓
+Responsible for:
 
-Cost Optimization Agent
+- Node health
+- Pod health
+- Events
+- Resources
+- Alerts
 
-↓
+-------------------------
 
-Release Agent
+Incident RCA Agent
 
+Responsible for:
+
+- Logs
+- GitHub
+- Kubernetes
+- Prometheus
+- Documentation
+
+-------------------------
+
+Interactive DevOps Copilot
+
+Responsible for:
+
+- Q&A
+- Troubleshooting
+- Guidance
 ---
 
 # Final Vision
 
-```
-                         User
-                           │
-                           ▼
-                     Planner Agent
-                           │
-         ┌─────────────────┼─────────────────┐
-         ▼                 ▼                 ▼
-      RAG Agent      DevOps Agent     Cluster Agent
-         │                 │                 │
-         ▼                 ▼                 ▼
-     Qdrant          GitHub/Azure      Kubernetes
-         │                 │                 │
-         └─────────────────┼─────────────────┘
-                           ▼
-                     Shared Memory
-                           ▼
-                  PostgreSQL / Mem0
-                           ▼
-                     Final Response
-```
+                        OpsPilot Platform
 
----
+                               │
 
+                     Planner / Orchestrator
+
+                               │
+
+     ┌───────────────┬──────────────┬──────────────┐
+
+     ▼               ▼              ▼
+
+ Deployment     Incident RCA    Cluster Health
+
+     │               │              │
+
+     └───────────────┼──────────────┘
+
+                     ▼
+
+              Shared Tool Registry
+
+                     │
+
+ ┌─────────┬────────┬─────────┬─────────┬──────────┐
+
+ ▼         ▼        ▼         ▼         ▼
+
+GitHub  Kubernetes Logs  Prometheus Documents
+
+                     ▼
+
+                 Shared Memory
+
+                     ▼
+
+                 Azure / AKS
+
+                 
 # Architecture Principles
 
 Always follow:

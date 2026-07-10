@@ -15,7 +15,13 @@ graph = RAGGraph(llm, retriever)
 print("----- Greeting -----")
 print(graph.invoke("Hi"))
 
-print("\n----- RAG -----")
+print("\n----- Search Document Tool -----")
 response = graph.invoke("What is OOMKilled?")
+
+print(response)
+
+
+print("\n----- Logs Tool -----")
+response = graph.invoke("Show me pod logs")
 
 print(response)
