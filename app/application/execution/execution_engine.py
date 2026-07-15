@@ -101,8 +101,6 @@ class ExecutionEngine:
 
         except Exception as ex:
 
-        
-
             print("\n" + "=" * 80)
             print(f"STEP {step.id} FAILED")
             print("=" * 80)
