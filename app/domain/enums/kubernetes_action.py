@@ -9,3 +9,4 @@ class KubernetesAction(str, Enum):
     GET_NAMESPACES = "get_namespaces"
     DESCRIBE_NAMESPACES = "describe_namespaces"
     GET_NODES = "get_nodes"
+    DESCRIBE_POD = "describe_pod"

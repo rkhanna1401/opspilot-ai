@@ -43,7 +43,6 @@ class KubernetesClient(BaseKubernetes):
         )
 
         self.apps = client.AppsV1Api()
-        self.apps = client.AppsV1Api()
 
         self.core = client.CoreV1Api()
 

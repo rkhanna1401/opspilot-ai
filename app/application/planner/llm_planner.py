@@ -142,6 +142,11 @@ class LLMPlanner(BasePlanner):
         """
         messages = self._create_messages(user_query)
         response = self._call_llm(messages)
+        print("\n" + "=" * 80)
+        print("PLANNER RESPONSE")
+        print("=" * 80)
+        print(response)
+        print("=" * 80)
         return self._parse_plan(response)
     
     def _build_request(self,tool: ToolType,step_input: dict,raw_step: dict)-> (KubernetesRequest | LogRequest | DocumentRequest):

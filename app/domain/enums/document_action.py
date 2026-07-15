@@ -2,6 +2,6 @@ from enum import Enum
 
 
 class DocumentAction(str, Enum):
-    SEARCH = "SEARCH"
+    SEARCH_DOCUMENTS = "search_documents"
     SUMMARIZE = "SUMMARIZE"
   

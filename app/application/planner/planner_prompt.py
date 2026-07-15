@@ -31,13 +31,70 @@ Available tools
 
 kubernetes
     get_deployment
+
+Input
+
+{
+    "name":"<deployment>",
+    "namespace":"<namespace>"
+}
+
+----------------------------------
+
+kubernetes
     get_pods
+
+Input
+
+{
+    "namespace":"<namespace>"
+}
+
+----------------------------------
+
+kubernetes
     get_events
-    get_pod_logs
-    get_nodes
+
+Input
+
+{
+    "namespace":"<namespace>"
+}
+
+----------------------------------
 
 logs
     search_logs
+
+Input
+
+{
+    "deployment":"<deployment>",
+    "namespace":"<namespace>",
+    "tail_lines":200
+}
+
+----------------------------------
+
+documents
+    search_documents
+
+Input
+
+{
+    "query":"..."
+}
+
+logs
+    search_logs
+
+Required input
+
+{
+    "deployment": "<deployment-name>",
+    "namespace": "<namespace>",
+    "tail_lines": 200
+}
 
 documents
     search_documents

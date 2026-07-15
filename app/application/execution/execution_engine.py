@@ -4,7 +4,7 @@ from app.domain.models.execution_plan import ExecutionPlan
 from app.domain.models.execution_result import ExecutionResult
 from app.domain.models.plan_step import PlanStep
 from app.domain.models.step_result import StepResult
-
+import traceback
 
 class ExecutionEngine:
     """
@@ -89,7 +89,10 @@ class ExecutionEngine:
             output = tool.execute(
                 step.request
             )
-
+            print(f"STEP {step.id} SUCCESS")
+            print(f"Tool   : {step.request.tool}")
+            print(f"Action : {step.request.action}")
+            print()
             return StepResult(
                 step_id=step.id,
                 success=True,
@@ -97,6 +100,19 @@ class ExecutionEngine:
             )
 
         except Exception as ex:
+
+        
+
+            print("\n" + "=" * 80)
+            print(f"STEP {step.id} FAILED")
+            print("=" * 80)
+            print(f"Tool   : {step.request.tool}")
+            print(f"Action : {step.request.action}")
+            print(f"Request: {step.request.payload}")
+            print("-" * 80)
+            traceback.print_exc()
+            print("=" * 80 + "\n")
+
             return StepResult(
                 step_id=step.id,
                 success=False,
