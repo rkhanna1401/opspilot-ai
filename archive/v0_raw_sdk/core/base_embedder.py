@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
-from app.models.chunk_embedding import ChunkEmbedding
-from app.models.chunk import Chunk
+from archive.v2_planner_and_execution.models.chunk_embedding import ChunkEmbedding
+from archive.v2_planner_and_execution.models.chunk import Chunk
 
 
 class BaseEmbedder(ABC):

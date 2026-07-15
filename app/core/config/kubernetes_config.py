@@ -5,7 +5,7 @@ from dataclasses import dataclass
 class KubernetesConfig:
     """
     Configuration required by Kubernetes tools.
-r
+
     """
 
     kubeconfig: str

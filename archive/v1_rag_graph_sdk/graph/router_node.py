@@ -1,6 +1,6 @@
 from app.graph.rag_state import RAGState
 from archive.v1_rag_graph_sdk.graph.route import Route
-from app.core.ports.base_chat_model import BaseChatModel
+from app.domain.ports.base_chat_model import BaseChatModel
 from app.rag.router_prompt import ROUTER_PROMPT
 
 # Responsibility: Chooses which tool should answer the question.

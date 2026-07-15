@@ -12,3 +12,6 @@ __pycache__/
 .coverage
 
 htmlcov/
+
+__pycache__/
+*.py[cod]

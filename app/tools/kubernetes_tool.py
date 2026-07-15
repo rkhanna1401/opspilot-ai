@@ -1,6 +1,13 @@
-from app.core.ports.base_tool import BaseTool
-from app.core.ports.base_kubernetes import BaseKubernetes
-from app.models.tool_result import ToolResult
+from typing import cast
+
+from app.domain.enums.kubernetes_action import KubernetesAction
+from app.domain.enums.tool_type import ToolType
+from app.domain.models.tool_result import ToolResult
+from app.domain.ports.base_tool import BaseTool
+from app.domain.ports.base_kubernetes import BaseKubernetes
+from app.domain.requests.kubernetes_request import KubernetesRequest
+from app.domain.requests.tool_request import ToolRequest
+
 
 
 class KubernetesTool(BaseTool):
@@ -29,8 +36,8 @@ class KubernetesTool(BaseTool):
     """
 
     @property
-    def name(self):
-        return "kubernetes"
+    def name(self) -> ToolType:
+        return ToolType.KUBERNETES
 
     def __init__(self, kubernetes: BaseKubernetes):
         """
@@ -42,73 +49,95 @@ class KubernetesTool(BaseTool):
         """
         self.kubernetes = kubernetes
 
+
+
+
     def execute(
-    self,
-    action: str,
-    input: dict,
-) -> ToolResult:
+        self,
+        request: ToolRequest,
+    ) -> ToolResult:
+        """
+        Execute a Kubernetes operation.
+        """
 
-        deployment = input["name"]
-        namespace = input["namespace"]
+        k8s_request = cast(
+            KubernetesRequest,
+            request.payload,
+        )
 
-        if action == "get_deployment":
+        action = k8s_request.action
+
+        if action == KubernetesAction.GET_DEPLOYMENT:
 
             status = self.kubernetes.get_deployment_status(
-                deployment,
-                namespace,
+                k8s_request.deployment,
+                k8s_request.namespace,
             )
 
-            return ToolResult(
+            return ToolResult.from_request(
                 tool=self.name,
                 context=status,
-                metadata=input,
+                request=k8s_request,
             )
 
-        elif action == "get_pods":
+        elif action == KubernetesAction.GET_PODS:
 
             pods = self.kubernetes.get_pods(
-                namespace,
+                k8s_request.namespace,
             )
 
-            return ToolResult(
+            return ToolResult.from_request(
                 tool=self.name,
                 context=pods,
-                metadata=input,
-            )
-        
-        elif action == "describe_pods":
-
-            self.kubernetes.describe_pod(
-                pods,
-                namespace,
+                request=k8s_request,
             )
 
-            return ToolResult(
+        elif action == KubernetesAction.DESCRIBE_POD:
+            # Use this only if your enum actually contains DESCRIBE_POD
+
+            pod = self.kubernetes.describe_pod(
+                k8s_request.pod,
+                k8s_request.namespace,
+            )
+
+            return ToolResult.from_request(
                 tool=self.name,
-                context=pods,
-                metadata=input,
-            )
-        
-        elif action == "get_events":
-
-            self.kubernetes.get_events(
-                namespace,
+                context=pod,
+                request=k8s_request,
             )
 
-            return ToolResult(
+        elif action == KubernetesAction.GET_EVENTS:
+
+            events = self.kubernetes.get_events(
+                k8s_request.namespace,
+            )
+
+            return ToolResult.from_request(
                 tool=self.name,
-                context=namespace,
-                metadata=input,
+                context=events,
+                request=k8s_request,
             )
-        
-        elif action == "get_nodes":
 
-            self.kubernetes.get_nodes()
+        elif action == KubernetesAction.GET_NODES:
 
-            return ToolResult(
+            nodes = self.kubernetes.get_nodes()
+
+            return ToolResult.from_request(
                 tool=self.name,
-                context=pods,
-                metadata=input,
+                context=nodes,
+                request=k8s_request,
             )
 
-    
+        elif action == KubernetesAction.GET_NAMESPACES:
+
+            namespaces = self.kubernetes.get_namespaces()
+
+            return ToolResult.from_request(
+                tool=self.name,
+                context=namespaces,
+                request=k8s_request,
+            )
+
+        raise ValueError(
+            f"Unsupported Kubernetes action: {action.value}"
+        )

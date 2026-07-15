@@ -1,7 +1,5 @@
 from dataclasses import dataclass, field
-from typing import Any
-
-from app.domain.enums.tool_type import ToolType
+from app.domain.requests.tool_request import ToolRequest
 
 
 @dataclass
@@ -27,9 +25,7 @@ class PlanStep:
     """
 
     id: str
-    tool: ToolType
-    action: str
-    input: dict[str, Any] = field(default_factory=dict)
+    request: ToolRequest
     reason: str = ""
     depends_on: list[str] = field(default_factory=list)
 

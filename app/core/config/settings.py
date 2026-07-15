@@ -26,7 +26,7 @@ class Settings(BaseSettings):
 
     CHAT_MODEL: str = "gpt-5.4-mini"
 
-    QDRANT_HOST: str = "localhost"
+    QDRANT_HOST: str = "127.0.0.1"
 
     QDRANT_PORT: int = 6333
 

@@ -1,4 +1,4 @@
-from app.planner.llm_planner import LLMPlanner
+from app.application.planner.llm_planner import LLMPlanner
 from app.langchain.adapters.openai_chat_model import LangChainOpenAIChatModel
 
 planner = LLMPlanner(LangChainOpenAIChatModel())

@@ -1,4 +1,4 @@
-from app.core.ports.base_tool import BaseTool
+from app.domain.ports.base_tool import BaseTool
 
 class GitHubTool(BaseTool):
 

@@ -1,8 +1,8 @@
 from app.core.base_embedder import BaseEmbedder
 from app.core.config import MODEL
 from app.core.openai_client import client
-from app.models.chunk import Chunk
-from app.models.chunk_embedding import ChunkEmbedding
+from archive.v2_planner_and_execution.models.chunk import Chunk
+from archive.v2_planner_and_execution.models.chunk_embedding import ChunkEmbedding
 
 
 class OpenAIEmbedder(BaseEmbedder):

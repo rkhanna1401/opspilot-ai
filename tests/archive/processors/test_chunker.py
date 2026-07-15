@@ -1,5 +1,5 @@
-from app.ingestion.processors.chunker import TextChunker
-from app.models.document import Document
+from app.application.ingestion.processors.chunker import TextChunker
+from archive.v2_planner_and_execution.models.document import Document
 
 doc = Document(
     content="ABCDEFGHIJKLMNOPQRSTUVWXYZ" * 10,

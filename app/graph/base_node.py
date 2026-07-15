@@ -1,8 +1,11 @@
 from abc import ABC, abstractmethod
-from app.graph.rag_state import RAGState
+
 
 class BaseNode(ABC):
 
+    def __call__(self, state):
+        return self.run(state)
+
     @abstractmethod
-    def __call__(self, state: RAGState) -> RAGState:
-        pass
+    def run(self, state):
+        ...

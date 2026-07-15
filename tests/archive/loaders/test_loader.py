@@ -1,4 +1,4 @@
-from app.ingestion.manager import LoaderManager
+from app.application.ingestion.manager import LoaderManager
 
 
 

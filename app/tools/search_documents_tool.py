@@ -1,6 +1,11 @@
-from app.core.ports.base_tool import BaseTool
-from app.models.tool_result import ToolResult
-from app.core.ports.base_retriever import BaseRetriever
+from dataclasses import asdict
+from multiprocessing import context
+from typing import cast
+
+from app.domain.models.tool_result import ToolResult
+from app.domain.ports.base_tool import BaseTool
+from app.domain.ports.base_retriever import BaseRetriever
+from app.domain.requests.tool_request import ToolRequest
 
 # Responsible ONLY for retrieving knowledge.
 
@@ -16,24 +21,18 @@ class SearchDocumentsTool(BaseTool):
     def __init__(self, retriever: BaseRetriever):
         self.retriever = retriever
 
-    def execute(self, action: str, input: dict) -> ToolResult:
+    def execute(self,   request: ToolRequest,) -> ToolResult:
+        pass
 
-        if action != "search_documents":
-            raise ValueError(f"Unsupported action: {action}")
-
-        question = input["query"]
-
-        docs = self.retriever.retrieve(question)
-
-        context = "\n\n".join(
-            doc.page_content
-            for doc in docs
-        )
-
-        return ToolResult(
-            tool=self.name,
-            context=context,
-        )
-    
-
-    
+    #     document_request = cast(
+    #         DocumentRequest,
+    #         request.payload,
+    #     )
+    #     docs = self.retriever.retrieve(
+    #     document_request.query
+    # )
+    #     ToolResult(
+    #     tool=self.name,
+    #     context=context,
+    #     metadata=asdict(document_request),
+    # )

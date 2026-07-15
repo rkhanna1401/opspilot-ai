@@ -1,13 +1,15 @@
 from langgraph.graph import StateGraph, START, END
-from app.execution.execution_engine import ExecutionEngine
+from app.application.execution.execution_engine import ExecutionEngine
+from app.application.rca.rca_generator import RCAGenerator
 from app.graph.answer_generation_node import AnswerGenerationNode
 from app.graph.execution_node import ExecutionNode
 from app.graph.rag_state import RAGState
-from app.core.ports.base_chat_model import BaseChatModel
-from app.core.ports.base_retriever import BaseRetriever
-from app.langchain.adapters.kubernetes_client import KubernetesClient
-from app.planner.llm_planner import LLMPlanner
-from app.planner.planner_node import PlannerNode
+from app.domain.ports.base_chat_model import BaseChatModel
+from app.domain.ports.base_retriever import BaseRetriever
+from app.graph.rca_node import RCANode
+from app.application.planner.llm_planner import LLMPlanner
+from app.graph.planner_node import PlannerNode
+from app.infrastructure.adapters.kubernetes_client import KubernetesClient
 from app.tools.kubernetes_tool import KubernetesTool
 from app.tools.tool_registry import ToolRegistry
 from app.tools.search_documents_tool import SearchDocumentsTool
@@ -21,10 +23,12 @@ class RAGGraph:
         llm: BaseChatModel,
         retriever: BaseRetriever,
     ):
-        planner = LLMPlanner()
+        planner = LLMPlanner(llm)
+        rca_generator = RCAGenerator(llm)
         # Nodes
-        self.answer_node = AnswerGenerationNode(llm)
+        self.answer_node = AnswerGenerationNode()
         self.planner_node = PlannerNode(planner)
+        self.rca_node = RCANode(rca_generator)
         kubernetes_client = KubernetesClient()
         # Registry
         registry = ToolRegistry()
@@ -32,7 +36,7 @@ class RAGGraph:
             SearchDocumentsTool(retriever)
         )
         registry.register(
-            SearchLogsTool()
+            SearchLogsTool(kubernetes_client)
         )
         registry.register(
          KubernetesTool(kubernetes_client)
@@ -49,13 +53,16 @@ class RAGGraph:
 
         builder.add_node("planner", self.planner_node)
         builder.add_node("execution_node", self.execution_node)
+        builder.add_node("rca", self.rca_node)
         builder.add_node("generate", self.answer_node)
 
         builder.add_edge(START, "planner")
 
         builder.add_edge("planner", "execution_node")
 
-        builder.add_edge("execution_node", "generate")
+        builder.add_edge("execution_node", "rca")
+
+        builder.add_edge("rca", "generate")
 
         builder.add_edge("generate", END)
 
@@ -66,8 +73,10 @@ class RAGGraph:
         initial_state: RAGState = {
             "question": question,
             "answer": "",
+            "planner_trace": [],
             "execution_plan": None,
             "execution_result": None,
+            "root_cause_analysis": None,
         }
 
         result = self.workflow.invoke(initial_state)
