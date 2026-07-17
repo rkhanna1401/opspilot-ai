@@ -1,604 +1,149 @@
 # OpsPilot AI
 
-> Building an Enterprise-Grade Agentic AI Platform from First Principles
+> An AI-powered Operations Platform for Kubernetes and Cloud Engineers
+
+OpsPilot is an enterprise AI platform that helps DevOps and Platform Engineers investigate production issues using Large Language Models, Retrieval-Augmented Generation (RAG), and AI agents.
+
+Unlike traditional chatbots, OpsPilot performs structured investigations by planning multi-step workflows, executing operational tools, collecting evidence, and generating actionable investigation reports.
 
 ---
 
-# Vision
+# Why OpsPilot?
 
-OpsPilot AI is an enterprise AI platform for DevOps, Cloud, and Kubernetes engineers.
+Modern production systems generate enormous amounts of operational data:
 
-The objective is **not** to build another chatbot.
+- Kubernetes resources
+- Application logs
+- Deployment events
+- Internal documentation
+- Runbooks
+- Previous incidents
 
-The objective is to build an AI platform capable of:
+Finding the root cause often requires switching between multiple tools and manually correlating information.
 
-- Understanding enterprise documentation
-- Searching incident history
-- Reading logs
-- Analyzing Kubernetes clusters
-- Understanding YAML manifests
-- Interacting with GitHub
-- Deploying applications
-- Planning multi-step workflows
-- Collaborating using multiple AI agents
-
-This repository intentionally follows **Clean Architecture**, **Ports & Adapters**, and **ADR-driven development**.
+OpsPilot automates this investigation process.
 
 ---
 
-# Guiding Principles
+# Core Features
 
-Every feature is implemented using the following process:
+### AI Planning
 
-1. Learn the underlying concept.
-2. Build the raw SDK implementation.
-3. Understand internal working.
-4. Build the production implementation.
-5. Introduce abstraction.
-6. Apply Clean Architecture.
-7. Write ADR.
-8. Add tests.
-9. Document the architecture.
-10. Tag the milestone.
-
-The goal is **understanding**, not merely making the code work.
+- LLM-powered investigation planning
+- Multi-step execution plans
+- Structured workflow orchestration using LangGraph
 
 ---
 
-# Project Roadmap
+### Kubernetes Investigation
+
+- Cluster health analysis
+- Deployment verification
+- Pod inspection
+- Event analysis
 
 ---
 
-# Phase 1 — Project Foundation
+### Enterprise RAG
 
-## Objective
+Search organizational knowledge including
 
-Build a production-ready project structure before introducing AI.
+- Runbooks
+- Architecture documentation
+- Operational guides
 
-## Concepts
+using LangChain and Qdrant.
 
-- Python project structure
-- Virtual environments
-- FastAPI
-- Configuration management
-- Dependency management
-- Docker
+---
+
+### AI Diagnosis
+
+Transform raw infrastructure evidence into
+
+- Root cause analysis
+- Operational findings
+- Actionable recommendations
+
+---
+
+### Multi-Agent Architecture
+
+OpsPilot is evolving toward a supervisor-based architecture where specialist agents collaborate on investigations while sharing a common execution engine and tool registry.
+
+---
+
+### Modern AI Engineering
+
+Designed to showcase
+
+- LangChain
+- LangGraph
+- MCP
+- Checkpointing
+- Azure OpenAI
+- AWS Bedrock
 - Clean Architecture
 - Ports & Adapters
-
-## Deliverables
-
-- Project structure
-- Configuration
-- Docker Compose
-- ADR process
-- Unit test setup
+- Dependency Injection
 
 ---
 
-# Phase 2 — Raw RAG (Learning)
-
-## Objective
-
-Understand how every RAG component works internally.
-
-Nothing is hidden behind frameworks.
-
-Everything is built using SDKs.
-
----
-
-## Implemented
-
-### Document Loader
-
-- PDF parsing
-- Metadata extraction
-
----
-
-### Chunking
-
-- Recursive splitting
-- Chunk overlap
-- Chunk size
-
----
-
-### Embeddings
-
-Using OpenAI SDK directly.
-
-Learned:
-
-- Tokens
-- Embeddings
-- Vector dimensions
-- Batch embeddings
-
----
-
-### Vector Database
-
-Using Qdrant SDK directly.
-
-Implemented:
-
-- Collection creation
-- Insert vectors
-- Search vectors
-
----
-
-### Retriever
-
-Built custom retrieval.
-
----
-
-### RAG Pipeline
-
-Question
-
-↓
-
-Retriever
-
-↓
-
-Context
-
-↓
-
-Prompt
-
-↓
-
-LLM
-
-↓
-
-Answer
-
----
-
-## Outcome
-
-Complete understanding of:
-
-- Embeddings
-- Vector databases
-- Similarity search
-- Retrieval
-
----
-
-This implementation has been archived for future reference.
-
----
-
-# Phase 3 — Enterprise RAG
-
-## Objective
-
-Replace raw SDK implementations with enterprise libraries.
-
----
-
-## Migration
-
-Raw OpenAI
-
-↓
-
-LangChain OpenAI
-
----
-
-Raw Qdrant SDK
-
-↓
-
-LangChain Qdrant
-
----
-
-Raw Pipeline
-
-↓
-
-LangChain Components
-
----
-
-## Introduced
-
-### LangChain
-
-- Document loaders
-- Recursive text splitter
-- OpenAI embeddings
-- Qdrant vector store
-- Retriever
-- Prompt template
-
----
-
-### Ports & Adapters
-
-Business logic never depends on LangChain.
-
-Everything depends on interfaces.
-
----
-
-## Current Architecture
+# High-Level Architecture
 
 ```
-User
-
-↓
-
-Retriever
-
-↓
-
-Qdrant
-
-↓
-
-Context
-
-↓
-
-Prompt
-
-↓
-
-LLM
-
-↓
-
-Answer
+                User Question
+                      │
+                      ▼
+               Planner Agent
+                      │
+                      ▼
+              Execution Plan
+                      │
+                      ▼
+             Execution Engine
+                      │
+          ┌───────────┼───────────┐
+          ▼           ▼           ▼
+    Kubernetes      Logs      Documents
+        Tool        Tool         Tool
+          └───────────┼───────────┘
+                      ▼
+               Tool Results
+                      ▼
+              Diagnosis Engine
+                      ▼
+          Investigation Report
 ```
 
 ---
 
-## Outcome
+# Current Technology Stack
 
-Production-ready Enterprise RAG.
+## AI
 
----
+- OpenAI
+- LangChain
+- LangGraph
 
-# Phase 4 — Agentic AI
+## Vector Database
 
-## Objective
+- Qdrant
 
-Transform RAG into an AI Agent.
-
----
-
-## Concepts
-
-- Tools
-- Agents
-- Planning
-- State
-- Graphs
-
----
-
-## Learning Order
-
-### 1. Tools
-
-Python functions callable by LLM.
-
----
-
-### 2. Tool Calling
-
-LLM decides which tool to execute.
-
----
-
-### 3. RAG Tool
-
-Convert RAG into a reusable Tool.
-
----
-
-### 4. LangGraph
-
-Understand:
-
-- Nodes
-- Edges
-- State
-- Conditional routing
-
----
-
-### 5. First Graph
-
-START
-
-↓
-
-Tool
-
-↓
-
-END
-
----
-
-### 6. Planner Agent
-
-LLM decides:
-
-- Which tool?
-- In what order?
-- Whether another tool is required?
-
----
-
-### 7. Multi-Tool Agent
-
-Examples:
-
-- RAG
-- Logs
-- YAML
-- JSON
-- Incidents
-
----
-
-# Phase 5 — Enterprise AI
-
-## Objective
-
-Introduce production features.
-
----
-
-## Memory
-
-Learn:
-
-- Conversation Memory
-- Summary Memory
-- Persistent Memory
-- Mem0
-- Graph Memory
-
----
-
-## Checkpointing
-
-Resume execution after failures.
-
----
-
-## Background Workers
-
-Process large ingestion jobs asynchronously.
-
----
-
-## Queues
-
-Examples:
-
-- RabbitMQ
-- Azure Service Bus
-
----
-
-## Observability
-
-- Logging
-- Metrics
-- Tracing
-
----
-
-# Phase 6 — Enterprise Tooling
-
-## Objective
-
-Build an AI platform for DevOps engineers.
-
----
-
-## Planned Tools
+## Platform
 
 - Kubernetes
 - Docker
-- Helm
-- GitHub
-- Azure
-- AWS
-- Terraform
-- ArgoCD
-- Prometheus
-- Grafana
 
----
+## Backend
 
-Example
+- Python
+- FastAPI
 
-User
+## Architecture
 
-↓
-
-Deploy application
-
-↓
-
-Generate YAML
-
-↓
-
-Validate YAML
-
-↓
-
-Create PR
-
-↓
-
-Deploy
-
-↓
-
-Monitor
-
-↓
-
-Analyze logs
-
-↓
-
-Report
-
----
-
-# Phase 7 — Multi-Agent Systems
-
-Instead of one AI,
-
-build specialized agents.
-
-Examples
-
-Deployment Agent
-
-Responsible for:
-
-- Build
-- Deploy
-- Verify
-- Rollback
-
--------------------------
-
-Cluster Health Agent
-
-Responsible for:
-
-- Node health
-- Pod health
-- Events
-- Resources
-- Alerts
-
--------------------------
-
-Incident RCA Agent
-
-Responsible for:
-
-- Logs
-- GitHub
-- Kubernetes
-- Prometheus
-- Documentation
-
--------------------------
-
-Interactive DevOps Copilot
-
-Responsible for:
-
-- Q&A
-- Troubleshooting
-- Guidance
----
-
-# Final Vision
-
-                        OpsPilot Platform
-
-                               │
-
-                     Planner / Orchestrator
-
-                               │
-
-     ┌───────────────┬──────────────┬──────────────┐
-
-     ▼               ▼              ▼
-
- Deployment     Incident RCA    Cluster Health
-
-     │               │              │
-
-     └───────────────┼──────────────┘
-
-                     ▼
-
-              Shared Tool Registry
-
-                     │
-
- ┌─────────┬────────┬─────────┬─────────┬──────────┐
-
- ▼         ▼        ▼         ▼         ▼
-
-GitHub  Kubernetes Logs  Prometheus Documents
-
-                     ▼
-
-                 Shared Memory
-
-                     ▼
-
-                 Azure / AKS
-
-                 
-# Architecture Principles
-
-Always follow:
-
-```
-Understand
-
-↓
-
-Design
-
-↓
-
-Implement
-
-↓
-
-Test
-
-↓
-
-Document
-
-↓
-
-ADR
-
-↓
-
-Refactor
-
-↓
-
-Version
-
-↓
-
-Release
-```
-
-Never skip directly to implementation.
+- Clean Architecture
+- Domain-Driven Design
+- Ports & Adapters
 
 ---
 
@@ -606,49 +151,50 @@ Never skip directly to implementation.
 
 ```
 app/
-
-├── agents/
-├── api/
-├── core/
-│   ├── ports/
-│   ├── config.py
-│   └── openai_client.py
-│
-├── ingestion/
-│   ├── loaders/
-│   ├── processors/
-│   ├── pipeline.py
-│   └── manager.py
-│
-├── langchain/
-│   └── adapters/
-│
-├── memory/
-├── models/
-├── rag/
+├── application/
+├── domain/
+├── infrastructure/
 ├── tools/
-├── workflows/
+├── graph/
+├── presentations/
+└── tests/
 ```
 
 ---
 
-# Version History
+# Roadmap
 
-| Version | Description |
-|----------|-------------|
-| v0.1 | Raw SDK RAG |
-| v0.2 | Enterprise LangChain RAG |
-| v0.3 | Clean Architecture Refactoring |
-| v0.4 | Agentic AI  |
-| v0.5 | LangGraph |
-| v0.6 | Multi-Tool Agent |
-| v0.7 | Memory |
-| v0.8 | Background Workers |
-| v0.9 | DevOps Agent |
-| v1.0 | Enterprise OpsPilot AI |
+## v0.6
+
+- Enterprise Architecture
+- Planner
+- Execution Engine
+- Kubernetes Investigation
+
+## v0.7
+
+- Logs Tool
+- Diagnosis Engine
+- REST API
+- MCP Integration
+
+## v0.8
+
+- Supervisor Agent
+- Cluster Health Agent
+- Incident Investigation Agent
+- Checkpointing
+
+## v1.0
+
+Production-ready AI Operations Platform
 
 ---
 
-# Long-Term Goal
+# Design Philosophy
 
-Become capable of designing and building production-grade AI systems—not by relying on frameworks alone, but by understanding the architecture, abstractions, and engineering decisions behind them.
+OpsPilot is built with one objective:
+
+> Build production-grade AI systems that are understandable, maintainable, testable, and extensible.
+
+Every architectural decision prioritizes long-term engineering quality over short-term implementation convenience.
