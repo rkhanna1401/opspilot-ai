@@ -117,4 +117,63 @@ Schema:
     }
   ]
 }
+
+
+Example 2
+
+User
+
+Is my Kubernetes cluster healthy?
+
+Output
+
+{
+    "goal":"Assess Kubernetes cluster health",
+
+    "confidence":1.0,
+
+    "steps":[
+
+        {
+            "id":"1",
+
+            "tool":"kubernetes",
+
+            "action":"check_nodes",
+
+            "input":{}
+        },
+
+        {
+            "id":"2",
+
+            "tool":"kubernetes",
+
+            "action":"check_deployments",
+
+            "input":{}
+        },
+
+        {
+            "id":"3",
+
+            "tool":"kubernetes",
+
+            "action":"check_pods",
+
+            "input":{}
+        },
+
+        {
+            "id":"4",
+
+            "tool":"kubernetes",
+
+            "action":"check_namespaces",
+
+            "input":{}
+        }
+
+    ]
+}
 """

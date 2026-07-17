@@ -1,3 +1,4 @@
+from app.domain.enums.cluster_health_action import ClusterHealthAction
 from app.domain.enums.document_action import DocumentAction
 from app.domain.enums.kubernetes_action import KubernetesAction
 from app.domain.enums.log_action import LogAction
@@ -11,6 +12,7 @@ import json
 from app.domain.exceptions.planner_exception import PlannerException
 from app.domain.models.execution_plan import ExecutionPlan
 from app.domain.models.plan_step import PlanStep
+from app.domain.requests.cluster_health_request import ClusterHealthRequest
 from app.domain.requests.document_request import DocumentRequest
 from app.domain.requests.kubernetes_request import KubernetesRequest
 from app.domain.requests.tool_request import ToolRequest
@@ -144,14 +146,37 @@ class LLMPlanner(BasePlanner):
         response = self._call_llm(messages)
         return self._parse_plan(response)
     
-    def _build_request(self,tool: ToolType,step_input: dict,raw_step: dict)-> (KubernetesRequest | LogRequest | DocumentRequest):
+    def _build_request(self, tool: ToolType, step_input: dict, raw_step: dict,) -> (
+    KubernetesRequest
+    | ClusterHealthRequest
+    | LogRequest
+    | DocumentRequest
+):
         """
         Build the strongly-typed request object for a tool.
         """
 
         if tool == ToolType.KUBERNETES:
 
-            action = KubernetesAction(raw_step["action"])
+            raw_action = raw_step["action"]
+
+            #
+            # Cluster Health
+            #
+            if raw_action in {
+                action.value
+                for action in ClusterHealthAction
+            }:
+
+                return ClusterHealthRequest(
+                    action=ClusterHealthAction(raw_action),
+                    namespace=step_input.get("namespace"),
+                )
+
+            #
+            # Deployment Investigation
+            #
+            action = KubernetesAction(raw_action)
 
             return KubernetesRequest(
                 action=action,

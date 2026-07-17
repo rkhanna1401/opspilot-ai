@@ -1,13 +1,15 @@
 from typing import cast
 
+from app.domain.enums.cluster_health_action import ClusterHealthAction
 from app.domain.enums.kubernetes_action import KubernetesAction
 from app.domain.enums.tool_type import ToolType
 from app.domain.models.tool_result import ToolResult
 from app.domain.ports.base_tool import BaseTool
 from app.domain.ports.base_kubernetes import BaseKubernetes
+from app.domain.requests.cluster_health_request import ClusterHealthRequest
 from app.domain.requests.kubernetes_request import KubernetesRequest
 from app.domain.requests.tool_request import ToolRequest
-
+from app.application.health.cluster_health_collector import ClusterHealthCollector
 
 
 class KubernetesTool(BaseTool):
@@ -48,7 +50,9 @@ class KubernetesTool(BaseTool):
         K3s, AKS).
         """
         self.kubernetes = kubernetes
-
+        self.collector = ClusterHealthCollector(
+            kubernetes
+        )
 
 
 
@@ -136,6 +140,70 @@ class KubernetesTool(BaseTool):
                 tool=self.name,
                 context=namespaces,
                 request=k8s_request,
+            )
+        
+        elif action == ClusterHealthAction.CHECK_NODES:
+
+            request = cast(
+                ClusterHealthRequest,
+                request.payload,
+            )
+
+            nodes = self.collector.collect_nodes()
+
+            return ToolResult.from_request(
+                tool=self.name,
+                context=nodes,
+                request=request,
+            )
+
+        elif action == ClusterHealthAction.CHECK_PODS:
+
+            request = cast(
+                ClusterHealthRequest,
+                request.payload,
+            )
+
+            pods = self.collector.collect_pods(
+                request.namespace,
+            )
+
+            return ToolResult.from_request(
+                tool=self.name,
+                context=pods,
+                request=request,
+            )
+
+        elif action == ClusterHealthAction.CHECK_DEPLOYMENTS:
+
+            request = cast(
+                ClusterHealthRequest,
+                request.payload,
+            )
+
+            deployments = self.collector.collect_deployments(
+                request.namespace,
+            )
+
+            return ToolResult.from_request(
+                tool=self.name,
+                context=deployments,
+                request=request,
+            )
+
+        elif action == ClusterHealthAction.CHECK_NAMESPACES:
+
+            request = cast(
+                ClusterHealthRequest,
+                request.payload,
+            )
+
+            namespaces = self.collector.collect_namespaces()
+
+            return ToolResult.from_request(
+                tool=self.name,
+                context=namespaces,
+                request=request,
             )
 
         raise ValueError(

@@ -23,11 +23,18 @@ class ToolResult:
     - warnings
     - attachments
     """
+    
     tool: ToolType
+
+    success: bool
 
     context: Any
 
-    metadata: dict[str, Any] = field(default_factory=dict)
+    error: str | None = None
+
+    traceback: str | None = None
+
+    metadata: dict = field(default_factory=dict)
 
     @classmethod
     def from_request(
@@ -46,6 +53,30 @@ class ToolResult:
 
         return cls(
             tool=tool,
+            success=True,
             context=context,
+            metadata=metadata,
+        )
+    
+    @classmethod
+    def failed(
+        cls,
+        request: BaseRequest,
+        error: str,
+        traceback: str,
+    ):
+        metadata = {
+            key: (
+                value.value if hasattr(value, "value") else value
+            )
+            for key, value in asdict(request).items()
+        }
+
+        return cls(
+            tool=request.tool,
+            success=False,
+            context=None,
+            error=error,
+            traceback=traceback,
             metadata=metadata,
         )

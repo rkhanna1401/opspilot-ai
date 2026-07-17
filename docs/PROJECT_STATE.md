@@ -290,3 +290,23 @@ Tool Registry
  │
  ▼
 Answer Generation
+
+
+## PROJECT_STATE
+Completed
+•	US-001 Enterprise RAG
+•	US-002 Deployment Verification
+•	US-003 Deployment Investigation
+•	US-004.1 Cluster Health Collection
+•	Investigation Reporting Engine
+
+Architecture
+Planner -> ExecutionPlan -> ExecutionEngine -> ToolRegistry -> Tools -> ToolResult[] -> ExecutionResult -> InvestigationReportGenerator -> InvestigationReport -> Formatter
+Next
+•	US-004.2 Intelligent Cluster Health Diagnosis
+•	Documents Tool
+•	Logs Tool
+•	GitHub Tool
+•	Notification Tool
+•	REST API
+•	Web UI

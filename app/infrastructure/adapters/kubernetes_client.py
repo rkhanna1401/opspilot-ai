@@ -207,3 +207,88 @@ class KubernetesClient(BaseKubernetes):
             pod.metadata.name
             for pod in pods.items
         ]
+    
+    def get_nodes(self) -> list[dict]:
+        """
+        Retrieve all Kubernetes nodes.
+
+        Returns
+        -------
+        list[dict]
+            Basic information about every node in the cluster.
+        """
+        nodes = self.core.list_node().items
+
+        return [
+            {
+                "name": node.metadata.name,
+                "ready": any(
+                    condition.type == "Ready"
+                    and condition.status == "True"
+                    for condition in node.status.conditions
+                ),
+                "conditions": [
+                    {
+                        "type": condition.type,
+                        "status": condition.status,
+                    }
+                    for condition in node.status.conditions
+                ],
+            }
+            for node in nodes
+        ]
+    
+    def get_deployments(
+    self,
+    namespace: str | None = None,
+) -> list[dict]:
+            """
+            Retrieve Kubernetes deployments.
+
+            Parameters
+            ----------
+            namespace : str | None
+                Namespace to query. If None, returns deployments
+                across all namespaces.
+
+            Returns
+            -------
+            list[dict]
+                Deployment information.
+            """
+
+            if namespace:
+                deployments = (
+                    self.apps.list_namespaced_deployment(
+                        namespace
+                    ).items
+                )
+            else:
+                deployments = (
+                    self.apps.list_deployment_for_all_namespaces().items
+                )
+
+            return [
+                {
+                    "name": deployment.metadata.name,
+                    "namespace": deployment.metadata.namespace,
+                    "replicas": deployment.spec.replicas,
+                    "available_replicas": (
+                        deployment.status.available_replicas
+                        or 0
+                    ),
+                    "ready_replicas": (
+                        deployment.status.ready_replicas
+                        or 0
+                    ),
+                    "updated_replicas": (
+                        deployment.status.updated_replicas
+                        or 0
+                    ),
+                    "unavailable_replicas": (
+                        deployment.status.unavailable_replicas
+                        or 0
+                    ),
+                }
+                for deployment in deployments
+            ]

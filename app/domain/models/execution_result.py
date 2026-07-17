@@ -1,17 +1,19 @@
 from dataclasses import dataclass, field
 
 from app.domain.models.execution_plan import ExecutionPlan
-from app.domain.models.step_result import StepResult
+from app.domain.models.tool_result import ToolResult
 
 
-@dataclass
+@dataclass(slots=True)
 class ExecutionResult:
     """
     Responsibility
     --------------
-    Represents the result of executing an execution plan.
+    Represents the outcome of executing an execution plan.
     """
 
     plan: ExecutionPlan
-    step_results: list[StepResult] = field(default_factory=list)
+
+    tool_results: list[ToolResult] = field(default_factory=list)
+
     success: bool = True
