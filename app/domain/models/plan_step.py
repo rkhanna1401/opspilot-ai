@@ -1,4 +1,4 @@
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from app.domain.requests.tool_request import ToolRequest
 
 
@@ -31,11 +31,12 @@ class PlanStep:
 
 
     def __str__(self) -> str:
+
         return (
             f"Step {self.id}\n"
-            f"  Tool       : {self.tool}\n"
-            f"  Action     : {self.action}\n"
-            f"  Input      : {self.input}\n"
+            f"  Tool       : {self.request.tool.value}\n"
+            f"  Action     : {self.request.action.value}\n"
+            f"  Input      : {self.request.payload}\n"
             f"  Depends On : {self.depends_on or 'None'}\n"
-            f"  Reason     : {self.reason}"
+            f"  Reason     : {self.reason or '-'}"
         )

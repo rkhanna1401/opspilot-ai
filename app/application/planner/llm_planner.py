@@ -186,13 +186,7 @@ class LLMPlanner(BasePlanner):
                 ),
                 deployment=step_input.get("name"),
                 pod=step_input.get("pod"),
-                container=step_input.get("container"),
-                tail_lines=step_input.get(
-                    "tail_lines",
-                    200,
-                ),
             )
-
         elif tool == ToolType.LOGS:
 
             action = LogAction(raw_step["action"])
@@ -203,12 +197,13 @@ class LLMPlanner(BasePlanner):
                     "namespace",
                     "default",
                 ),
-                deployment=step_input.get("deployment")
-                or step_input.get("name"),
+                pod=step_input.get("pod"),
+                container=step_input.get("container"),
                 tail_lines=step_input.get(
                     "tail_lines",
                     200,
                 ),
+                search_pattern=step_input.get("search_pattern"),
             )
 
         elif tool == ToolType.DOCUMENTS:

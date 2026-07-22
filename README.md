@@ -197,4 +197,51 @@ OpsPilot is built with one objective:
 
 > Build production-grade AI systems that are understandable, maintainable, testable, and extensible.
 
-Every architectural decision prioritizes long-term engineering quality over short-term implementation convenience.
+
+# Architecture
+
+                    User
+
+                     │
+
+                     ▼
+
+              Supervisor Agent
+
+                     │
+
+        ┌────────────┴────────────┐
+
+        ▼                         ▼
+
+Cluster Health Agent      Incident Agent
+
+        │                         │
+
+        └────────────┬────────────┘
+
+                     ▼
+
+              Execution Engine
+
+                     ▼
+
+               Tool Registry
+
+        ┌────────┬──────────┬──────────┐
+
+        ▼        ▼          ▼
+
+ Kubernetes   Logs     Documents (RAG)
+
+                     ▼
+
+             Diagnosis Engine
+
+                     ▼
+
+         Investigation Report
+
+                     ▼
+
+          REST / CLI / MCP

@@ -176,7 +176,7 @@ class KubernetesClient(BaseKubernetes):
 
         return "progressing"
     
-    def get_pod_logs(self,pod_name: str,namespace: str,tail_lines: int = 200) -> str:
+    def get_pod_logs(self,pod_name: str,namespace: str,container=None,tail_lines: int = 200) -> str:
         """
         Return recent logs for a pod.
         """

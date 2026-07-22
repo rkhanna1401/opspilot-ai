@@ -32,7 +32,3 @@ class KubernetesRequest(BaseRequest):
     deployment: str | None = None
 
     pod: str | None = None
-
-    container: str | None = None
-
-    tail_lines: int = 200

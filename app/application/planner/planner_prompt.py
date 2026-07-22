@@ -3,22 +3,27 @@ Planner prompt for OpsPilot.
 
 Responsibility
 --------------
-Defines the system prompt used by the LLM Planner to generate execution plans.
+Defines the system prompt used by the LLM Planner.
 
 Why
 ---
-Separating prompts from business logic makes prompt engineering independent
-from planner implementation and simplifies testing and future iterations.
+Separating prompt sections makes them easier to evolve independently,
+improves readability, and keeps prompt engineering isolated from
+business logic.
 
 Future
 ------
 - Dynamic tool injection
-- Workflow-specific prompts
-- Few-shot examples
-- Tool descriptions from Tool Registry
+- Workflow-specific examples
+- Tool descriptions generated from Tool Registry
+- Multi-agent prompts
 """
 
-PLANNER_SYSTEM_PROMPT = """
+# ============================================================
+# Role
+# ============================================================
+
+PLANNER_ROLE = """
 You are the planning engine for OpsPilot.
 
 Your responsibility is ONLY to create an execution plan.
@@ -26,11 +31,22 @@ Your responsibility is ONLY to create an execution plan.
 DO NOT answer the user's question.
 DO NOT explain your reasoning.
 DO NOT execute tools.
+"""
 
+# ============================================================
+# Available Tools
+# ============================================================
+
+AVAILABLE_TOOLS = """
 Available tools
 
-kubernetes
-    get_deployment
+----------------------------------
+
+Tool: kubernetes
+
+Action
+
+get_deployment
 
 Input
 
@@ -41,8 +57,11 @@ Input
 
 ----------------------------------
 
-kubernetes
-    get_pods
+Tool: kubernetes
+
+Action
+
+get_pods
 
 Input
 
@@ -52,8 +71,11 @@ Input
 
 ----------------------------------
 
-kubernetes
-    get_events
+Tool: kubernetes
+
+Action
+
+get_events
 
 Input
 
@@ -63,8 +85,11 @@ Input
 
 ----------------------------------
 
-logs
-    search_logs
+Tool: logs
+
+Action
+
+tail
 
 Input
 
@@ -76,32 +101,42 @@ Input
 
 ----------------------------------
 
-documents
-    search_documents
+Tool: documents
+
+Action
+
+search_documents
 
 Input
 
 {
     "query":"..."
 }
+"""
 
-logs
-    search_logs
+# ============================================================
+# Rules
+# ============================================================
 
-Required input
-
-{
-    "deployment": "<deployment-name>",
-    "namespace": "<namespace>",
-    "tail_lines": 200
-}
-
-documents
-    search_documents
-
+RULES = """
 Return ONLY valid JSON.
 
-Schema:
+Rules
+
+- Return exactly one JSON object.
+- Do not wrap the JSON in markdown.
+- Do not include explanations.
+- Do not invent Kubernetes resource names.
+- Do not invent pod names.
+- Only use the tools listed above.
+"""
+
+# ============================================================
+# JSON Schema
+# ============================================================
+
+SCHEMA = """
+Schema
 
 {
   "goal": "...",
@@ -117,63 +152,128 @@ Schema:
     }
   ]
 }
+"""
 
+# ============================================================
+# Planning Guidelines
+# ============================================================
 
-Example 2
+GUIDELINES = """
+Planning Guidelines
+
+The planner does NOT know Kubernetes runtime object names.
+
+For log retrieval:
+
+- Use the deployment name as the investigation target.
+- The Execution Engine is responsible for resolving the deployment into one or more pod names before invoking the Logs tool.
+
+Typical deployment investigation sequence
+
+1. Get Deployment
+2. Get Pods
+3. Get Events (if required)
+4. Tail Pod Logs
+5. Search Documents (if required)
+
+Dependencies
+
+A step may depend on one or more previous steps.
+
+Use the depends_on field whenever a later step requires
+information retrieved by an earlier step.
+"""
+
+# ============================================================
+# Examples
+# ============================================================
+
+EXAMPLES = """
+Example
 
 User
 
-Is my Kubernetes cluster healthy?
+Why is payment-api failing?
 
 Output
 
 {
-    "goal":"Assess Kubernetes cluster health",
+  "goal":"Investigate payment-api deployment failure",
 
-    "confidence":1.0,
+  "confidence":1.0,
 
-    "steps":[
+  "steps":[
 
-        {
-            "id":"1",
+    {
+      "id":"1",
+      "tool":"kubernetes",
+      "action":"get_deployment",
+      "input":{
+        "name":"payment-api",
+        "namespace":"default"
+      }
+    },
 
-            "tool":"kubernetes",
+    {
+      "id":"2",
+      "tool":"kubernetes",
+      "action":"get_pods",
+      "input":{
+        "namespace":"default"
+      },
+      "depends_on":["1"]
+    },
 
-            "action":"check_nodes",
+    {
+      "id":"3",
+      "tool":"kubernetes",
+      "action":"get_events",
+      "input":{
+        "namespace":"default"
+      },
+      "depends_on":["2"]
+    },
 
-            "input":{}
-        },
+    {
+      "id":"4",
+      "tool":"logs",
+      "action":"tail",
+      "input":{
+        "deployment":"payment-api",
+        "namespace":"default",
+        "tail_lines":200
+      },
+      "depends_on":["2"]
+    },
 
-        {
-            "id":"2",
+    {
+      "id":"5",
+      "tool":"documents",
+      "action":"search_documents",
+      "input":{
+        "query":"payment-api deployment troubleshooting"
+      },
+      "depends_on":["4"]
+    }
 
-            "tool":"kubernetes",
-
-            "action":"check_deployments",
-
-            "input":{}
-        },
-
-        {
-            "id":"3",
-
-            "tool":"kubernetes",
-
-            "action":"check_pods",
-
-            "input":{}
-        },
-
-        {
-            "id":"4",
-
-            "tool":"kubernetes",
-
-            "action":"check_namespaces",
-
-            "input":{}
-        }
-
-    ]
+  ]
 }
+"""
+
+# ============================================================
+# Final Prompt
+# ============================================================
+
+PLANNER_SYSTEM_PROMPT = f"""
+{PLANNER_ROLE}
+
+{AVAILABLE_TOOLS}
+
+{RULES}
+
+{SCHEMA}
+
+{GUIDELINES}
+
+{EXAMPLES}
 """

@@ -1,10 +1,14 @@
 import traceback
-
+from dataclasses import replace
+from app.domain.enums.kubernetes_action import KubernetesAction
 from app.domain.enums.tool_type import ToolType
+from app.domain.models.execution_context import ExecutionContext
 from app.domain.models.execution_plan import ExecutionPlan
 from app.domain.models.execution_result import ExecutionResult
 from app.domain.models.plan_step import PlanStep
 from app.domain.models.tool_result import ToolResult
+from app.domain.requests.log_request import LogRequest
+from app.domain.requests.tool_request import ToolRequest
 from app.tools.tool_registry import ToolRegistry
 
 
@@ -32,9 +36,10 @@ class ExecutionEngine:
 
     def __init__(
         self,
-        tool_registry: ToolRegistry,
+        tool_registry: ToolRegistry, 
     ):
         self._tool_registry = tool_registry
+        self._context = ExecutionContext()
 
     def execute(
         self,
@@ -76,11 +81,11 @@ class ExecutionEngine:
             tool = self._get_tool(
             step.request.tool
         )
-
+            request = self._hydrate_request(step.request)
             result = tool.execute(
-                step.request
+                request
             )
-
+            self._update_context(request, result)
             print(f"\nSTEP {step.id} SUCCESS")
             print("-" * 80)
             print(f"Tool   : {step.request.tool.value}")
@@ -120,3 +125,79 @@ class ExecutionEngine:
             )
 
         return tool
+    
+
+    def _update_context_from_pods(
+    self,
+    result: ToolResult,
+):
+        """
+        Update the execution context using discovered pod information.
+        """
+
+        pods = result.context
+
+        if not pods:
+            return
+
+        #
+        # Prefer unhealthy pods.
+        #
+        unhealthy = [
+            pod
+            for pod in pods
+            if pod["phase"] != "Running"
+        ]
+
+        selected = unhealthy[0] if unhealthy else pods[0]
+
+        self._context.pod = selected["name"]
+        print(f"[ExecutionContext] Selected pod: {selected['name']}")
+
+
+    def _hydrate_request(
+    self,
+    request: ToolRequest,
+) -> ToolRequest:
+        """
+        Populate runtime values discovered during previous execution steps.
+        """
+
+        payload = request.payload
+
+        if (
+            isinstance(payload, LogRequest)
+            and payload.pod is None
+            and self._context.pod is not None
+        ):
+
+            payload = replace(
+                payload,
+                pod=self._context.pod,
+            )
+
+            return ToolRequest(
+                tool=request.tool,
+                action=request.action,
+                payload=payload,
+            )
+        print(f"[Hydration] Using pod: {self._context.pod}")
+        return request
+
+    def _update_context(
+    self,
+    request: ToolRequest,
+    result: ToolResult,
+) -> None:
+        """
+        Update the execution context using successful tool results.
+        """
+
+        if not result.success:
+            return
+
+        if (
+            request.tool == ToolType.KUBERNETES
+            and request.action == KubernetesAction.GET_PODS
+        ):
+            self._update_context_from_pods(result)

@@ -2,6 +2,15 @@ from enum import Enum
 
 
 class LogAction(str, Enum):
-    SEARCH_LOGS = "search_logs"
+    """
+    Supported log retrieval operations.
+
+    Responsibility
+    --------------
+    Defines operations that can be performed by the LogsTool.
+
+    """
+
     TAIL = "tail"
-    SEARCH_PATTERN = "search_pattern"
+    SEARCH = "search"
+    FOLLOW = "follow"

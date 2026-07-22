@@ -11,6 +11,7 @@ from app.application.planner.llm_planner import LLMPlanner
 from app.graph.planner_node import PlannerNode
 from app.infrastructure.adapters.kubernetes_client import KubernetesClient
 from app.tools.kubernetes_tool import KubernetesTool
+from app.tools.logs_tool import LogsTool
 from app.tools.tool_registry import ToolRegistry
 from app.tools.search_documents_tool import SearchDocumentsTool
 from app.tools.search_logs_tool import SearchLogsTool
@@ -35,11 +36,14 @@ class RAGGraph:
         registry.register(
             SearchDocumentsTool(retriever)
         )
-        registry.register(
-            SearchLogsTool(kubernetes_client)
-        )
+        # registry.register(
+        #     SearchLogsTool(kubernetes_client)
+        # )
         registry.register(
          KubernetesTool(kubernetes_client)
+        )
+        registry.register(
+            LogsTool(kubernetes_client)
         )
         # Tool Node
        # self.tool_node = ToolNode(registry)
