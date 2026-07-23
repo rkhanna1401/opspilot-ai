@@ -33,7 +33,6 @@ class ImagePullAnalyzer(BaseAnalyzer):
     _KEYWORDS = (
     "ImagePullBackOff",
     "ErrImagePull",
-    "BackOff",
     "Back-off pulling image",
     "Failed to pull image",
     "manifest unknown",

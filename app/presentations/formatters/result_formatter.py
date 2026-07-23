@@ -19,49 +19,55 @@ class ResultFormatter:
             "",
         ]
 
-        for step in result.step_results:
+        for index, tool_result in enumerate(result.tool_results, start=1):
 
-            lines.append(f"Step {step.step_id}")
-            lines.append(f"Status : {'SUCCESS' if step.success else 'FAILED'}")
+            lines.append(f"Step {index}")
+            lines.append(
+                f"Status : {'SUCCESS' if tool_result.success else 'FAILED'}"
+            )
 
-            if step.success:
+            lines.append("")
+            lines.append(f"Tool : {tool_result.tool.value}")
+            lines.append("")
 
-                tool_result = step.output
-
-                lines.append("")
-                lines.append(f"Tool : {tool_result.tool.value}")
-                lines.append("")
-
-                lines.append("Context")
+            if not tool_result.success:
+                lines.append("Error")
                 lines.append("-" * 20)
+                lines.append(tool_result.error or "Unknown error")
+                lines.append("-" * 80)
+                continue
 
-                context = tool_result.context
+            lines.append("Context")
+            lines.append("-" * 20)
 
-                if isinstance(context, str):
+            context = tool_result.context
 
-                    MAX_LINES = 20
+            if isinstance(context, str):
 
-                    context_lines = context.splitlines()
+                MAX_LINES = 20
 
-                    if len(context_lines) > MAX_LINES:
-                        context = "\n".join(context_lines[:MAX_LINES])
-                        context += "\n\n... (truncated)"
+                context_lines = context.splitlines()
 
-                    lines.append(context)
+                if len(context_lines) > MAX_LINES:
+                    context = "\n".join(context_lines[:MAX_LINES])
+                    context += "\n\n... (truncated)"
 
-                elif isinstance(context, list):
+                lines.append(context)
 
-                    for item in context:
-                        lines.append(f"- {item}")
+            elif isinstance(context, list):
 
-                elif isinstance(context, dict):
+                for item in context:
+                    lines.append(f"- {item}")
 
-                    for key, value in context.items():
-                        lines.append(f"{key:<20}: {value}")
+            elif isinstance(context, dict):
 
-                else:
+                for key, value in context.items():
+                    lines.append(f"{key:<20}: {value}")
 
-                    lines.append(str(context))
+            else:
+
+                lines.append(str(context))
+
             lines.append("-" * 80)
 
         return "\n".join(lines)

@@ -14,7 +14,7 @@ from app.tools.kubernetes_tool import KubernetesTool
 from app.tools.logs_tool import LogsTool
 from app.tools.tool_registry import ToolRegistry
 from app.tools.search_documents_tool import SearchDocumentsTool
-from app.tools.search_logs_tool import SearchLogsTool
+from langgraph.checkpoint.memory import MemorySaver
 
 # Responsibility: Builds and executes the LangGraph workflow.
 class RAGGraph:
@@ -69,10 +69,19 @@ class RAGGraph:
         builder.add_edge("rca", "generate")
 
         builder.add_edge("generate", END)
+        memory = MemorySaver()
 
-        self.workflow = builder.compile()
+        self.workflow = builder.compile(
+            checkpointer=memory
+        )
 
-    def invoke(self, question: str) -> str:
+        #self.workflow = builder.compile()
+
+    def invoke(
+    self,
+    question: str,
+    thread_id: str,
+) -> str:
 
         initial_state: RAGState = {
             "question": question,
@@ -83,6 +92,15 @@ class RAGGraph:
             "root_cause_analysis": None,
         }
 
-        result = self.workflow.invoke(initial_state)
+        config = {
+            "configurable": {
+                "thread_id": thread_id,
+            }
+        }
+
+        result = self.workflow.invoke(
+            initial_state,
+            config=config,
+        )
 
         return result["answer"]

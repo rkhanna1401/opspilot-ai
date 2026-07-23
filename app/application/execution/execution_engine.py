@@ -10,7 +10,7 @@ from app.domain.models.tool_result import ToolResult
 from app.domain.requests.log_request import LogRequest
 from app.domain.requests.tool_request import ToolRequest
 from app.tools.tool_registry import ToolRegistry
-
+from app.domain.requests.kubernetes_request import KubernetesRequest
 
 class ExecutionEngine:
     """
@@ -133,12 +133,34 @@ class ExecutionEngine:
 ):
         """
         Update the execution context using discovered pod information.
+
+        If a deployment is being investigated, resolve only pods that
+        belong to that deployment.
         """
 
         pods = result.context
 
         if not pods:
             return
+
+        deployment = self._context.deployment
+
+        #
+        # Filter pods belonging to the deployment.
+        #
+        if deployment:
+
+            matching = [
+                pod
+                for pod in pods
+                if pod["name"].startswith(deployment)
+            ]
+
+            #
+            # If we found matching pods, ignore everything else.
+            #
+            if matching:
+                pods = matching
 
         #
         # Prefer unhealthy pods.
@@ -152,19 +174,45 @@ class ExecutionEngine:
         selected = unhealthy[0] if unhealthy else pods[0]
 
         self._context.pod = selected["name"]
-        print(f"[ExecutionContext] Selected pod: {selected['name']}")
+
+        print(
+            f"[ExecutionContext] Selected pod: {selected['name']}"
+        )
+
+    
 
 
     def _hydrate_request(
-    self,
-    request: ToolRequest,
-) -> ToolRequest:
-        """
-        Populate runtime values discovered during previous execution steps.
-        """
+        self,
+        request: ToolRequest,
+    ) -> ToolRequest:
 
         payload = request.payload
 
+        #
+        # Hydrate Kubernetes requests.
+        #
+        if (
+            isinstance(payload, KubernetesRequest)
+            and payload.pod is None
+            and self._context.pod is not None
+            and request.action == KubernetesAction.GET_EVENTS
+        ):
+
+            payload = replace(
+                payload,
+                pod=self._context.pod,
+            )
+
+            return ToolRequest(
+                tool=request.tool,
+                action=request.action,
+                payload=payload,
+            )
+
+        #
+        # Hydrate Log requests.
+        #
         if (
             isinstance(payload, LogRequest)
             and payload.pod is None
@@ -181,14 +229,13 @@ class ExecutionEngine:
                 action=request.action,
                 payload=payload,
             )
+
         print(f"[Hydration] Using pod: {self._context.pod}")
+
         return request
 
-    def _update_context(
-    self,
-    request: ToolRequest,
-    result: ToolResult,
-) -> None:
+
+    def _update_context(self,request: ToolRequest,result: ToolResult,) -> None:
         """
         Update the execution context using successful tool results.
         """
@@ -196,6 +243,18 @@ class ExecutionEngine:
         if not result.success:
             return
 
+        #
+        # Remember the deployment being investigated.
+        #
+        if (
+            request.tool == ToolType.KUBERNETES
+            and request.action == KubernetesAction.GET_DEPLOYMENT
+        ):
+            self._context.deployment = request.payload.deployment
+
+        #
+        # Resolve the pod for that deployment.
+        #
         if (
             request.tool == ToolType.KUBERNETES
             and request.action == KubernetesAction.GET_PODS

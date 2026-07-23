@@ -1,3 +1,4 @@
+from app.application.diagnosis.analyzers.crash_loop_analyzer import CrashLoopAnalyzer
 from app.application.diagnosis.analyzers.image_pull_analyzer import (
     ImagePullAnalyzer,
 )
@@ -91,6 +92,7 @@ def main():
     diagnosis_engine = DiagnosisEngine(
         analyzers=[
             ImagePullAnalyzer(),
+            CrashLoopAnalyzer()
         ]
     )
 

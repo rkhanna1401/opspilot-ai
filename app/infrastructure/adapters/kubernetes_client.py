@@ -141,12 +141,29 @@ class KubernetesClient(BaseKubernetes):
         ]
     
 
-    def get_events(self, namespace: str):
+    def get_events(
+    self,
+    namespace: str,
+    pod: str | None = None,
+):
         """
-        Return recent namespace events.
+        Return Kubernetes events.
+
+        If a pod is supplied, only events for that pod are returned.
         """
 
-        events = self.core.list_namespaced_event(namespace)
+        if pod:
+
+            events = self.core.list_namespaced_event(
+                namespace=namespace,
+                field_selector=f"involvedObject.name={pod}",
+            )
+
+        else:
+
+            events = self.core.list_namespaced_event(
+                namespace=namespace,
+            )
 
         return [
             {

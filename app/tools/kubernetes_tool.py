@@ -113,7 +113,8 @@ class KubernetesTool(BaseTool):
         elif action == KubernetesAction.GET_EVENTS:
 
             events = self.kubernetes.get_events(
-                k8s_request.namespace,
+                namespace=k8s_request.namespace,
+                pod=k8s_request.pod,
             )
 
             return ToolResult.from_request(

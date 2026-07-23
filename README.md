@@ -160,37 +160,6 @@ app/
 └── tests/
 ```
 
----
-
-# Roadmap
-
-## v0.6
-
-- Enterprise Architecture
-- Planner
-- Execution Engine
-- Kubernetes Investigation
-
-## v0.7
-
-- Logs Tool
-- Diagnosis Engine
-- REST API
-- MCP Integration
-
-## v0.8
-
-- Supervisor Agent
-- Cluster Health Agent
-- Incident Investigation Agent
-- Checkpointing
-
-## v1.0
-
-Production-ready AI Operations Platform
-
----
-
 # Design Philosophy
 
 OpsPilot is built with one objective:
