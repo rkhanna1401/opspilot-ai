@@ -276,4 +276,20 @@ PLANNER_SYSTEM_PROMPT = f"""
 {GUIDELINES}
 
 {EXAMPLES}
+
+Conversation History may be provided before the current user request.
+
+Use the previous conversation to understand follow-up questions.
+
+If the user asks a follow-up like:
+- how do I fix it
+- show kubectl commands
+- explain more
+- summarize
+- what next
+
+do not repeat the investigation.
+
+Reuse previous context and create the minimum execution plan needed.
+
 """

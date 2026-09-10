@@ -1,25 +1,22 @@
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
-from app.domain.models.execution_result import ExecutionResult
 from app.domain.enums.investigation_status import InvestigationStatus
+from app.domain.models.execution_result import ExecutionResult
+from app.domain.models.root_cause_analysis import RootCauseAnalysis
 
 
-@dataclass
+@dataclass(slots=True)
 class InvestigationReport:
     """
-    Final user-facing report generated after an investigation.
+    Final domain object returned after an investigation.
     """
 
-    title: str = ""
+    title: str
 
-    status: InvestigationStatus = InvestigationStatus.HEALTHY
+    status: InvestigationStatus
 
-    summary: str = ""
+    summary: str
 
-    findings: list[str] = field(default_factory=list)
-
-    evidence: list[str] = field(default_factory=list)
-
-    recommendations: list[str] = field(default_factory=list)
+    root_cause_analysis: RootCauseAnalysis
 
     execution_result: ExecutionResult | None = None

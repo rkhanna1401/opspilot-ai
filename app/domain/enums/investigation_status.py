@@ -13,3 +13,5 @@ class InvestigationStatus(str, Enum):
     CRITICAL = "Critical"
 
     FAILED = "Failed"
+
+    UNHEALTHY = "Unhealthy"

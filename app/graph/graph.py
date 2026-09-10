@@ -1,7 +1,8 @@
 from langgraph.graph import StateGraph, START, END
 from app.application.execution.execution_engine import ExecutionEngine
 from app.application.rca.rca_generator import RCAGenerator
-from app.graph.answer_generation_node import AnswerGenerationNode
+from app.domain.enums.investigation_status import InvestigationStatus
+from app.domain.models.investigation_report import InvestigationReport
 from app.graph.execution_node import ExecutionNode
 from app.graph.rag_state import RAGState
 from app.domain.ports.base_chat_model import BaseChatModel
@@ -27,7 +28,7 @@ class RAGGraph:
         planner = LLMPlanner(llm)
         rca_generator = RCAGenerator(llm)
         # Nodes
-        self.answer_node = AnswerGenerationNode()
+     
         self.planner_node = PlannerNode(planner)
         self.rca_node = RCANode(rca_generator)
         kubernetes_client = KubernetesClient()
@@ -58,7 +59,6 @@ class RAGGraph:
         builder.add_node("planner", self.planner_node)
         builder.add_node("execution_node", self.execution_node)
         builder.add_node("rca", self.rca_node)
-        builder.add_node("generate", self.answer_node)
 
         builder.add_edge(START, "planner")
 
@@ -66,9 +66,7 @@ class RAGGraph:
 
         builder.add_edge("execution_node", "rca")
 
-        builder.add_edge("rca", "generate")
-
-        builder.add_edge("generate", END)
+        builder.add_edge("rca", END)
         memory = MemorySaver()
 
         self.workflow = builder.compile(
@@ -81,15 +79,14 @@ class RAGGraph:
     self,
     question: str,
     thread_id: str,
-) -> str:
-
+) -> InvestigationReport:
         initial_state: RAGState = {
-            "question": question,
-            "answer": "",
-            "planner_trace": [],
-            "execution_plan": None,
-            "execution_result": None,
-            "root_cause_analysis": None,
+        "question": question,
+        "messages": [],
+        "planner_trace": [],
+        "execution_plan": None,
+        "execution_result": None,
+        "root_cause_analysis": None,
         }
 
         config = {
@@ -103,4 +100,10 @@ class RAGGraph:
             config=config,
         )
 
-        return result["answer"]
+        return InvestigationReport(
+            title="OpsPilot Investigation",
+            status=InvestigationStatus.CRITICAL,
+            summary=result["root_cause_analysis"].summary,
+            root_cause_analysis=result["root_cause_analysis"],
+            execution_result=result["execution_result"],
+        )

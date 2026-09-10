@@ -3,50 +3,48 @@ class InvestigationFormatter:
     @staticmethod
     def format(report):
 
-        lines = []
+        rca = report.root_cause_analysis
 
-        lines.append("=" * 70)
-        lines.append(report.title)
-        lines.append("=" * 70)
+        lines = [
+            "=" * 70,
+            report.title,
+            "=" * 70,
+            "",
+            "Status",
+            "------",
+            report.status.value,
+            "",
+            "Summary",
+            "-------",
+            report.summary,
+        ]
 
-        lines.append("")
-        lines.append("Status")
-        lines.append("------")
-        lines.append(report.status.value)
+        if rca.probable_root_cause:
+            lines.extend([
+                "",
+                "Root Cause",
+                "----------",
+                rca.probable_root_cause,
+            ])
 
-        lines.append("")
-        lines.append("Summary")
-        lines.append("-------")
-        lines.append(report.summary)
+        if rca.supporting_evidence:
+            lines.extend([
+                "",
+                "Evidence",
+                "--------",
+            ])
 
-        if report.findings:
-
-            lines.append("")
-            lines.append("Findings")
-            lines.append("--------")
-
-            for finding in report.findings:
-
-                lines.append(f"• {finding}")
-
-        if report.evidence:
-
-            lines.append("")
-            lines.append("Evidence")
-            lines.append("--------")
-
-            for evidence in report.evidence:
-
+            for evidence in rca.supporting_evidence:
                 lines.append(f"• {evidence}")
 
-        if report.recommendations:
+        if rca.recommendations:
+            lines.extend([
+                "",
+                "Recommendations",
+                "---------------",
+            ])
 
-            lines.append("")
-            lines.append("Recommendations")
-            lines.append("----------------")
-
-            for recommendation in report.recommendations:
-
+            for recommendation in rca.recommendations:
                 lines.append(f"• {recommendation}")
 
         return "\n".join(lines)

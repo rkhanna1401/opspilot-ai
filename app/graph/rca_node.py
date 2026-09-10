@@ -2,6 +2,7 @@
 from app.application.rca.rca_generator import RCAGenerator
 from app.graph.base_node import BaseNode
 from app.graph.rag_state import RAGState
+from langchain_core.messages import AIMessage
 
 
 class RCANode(BaseNode):
@@ -22,6 +23,12 @@ class RCANode(BaseNode):
                 question=state["question"],
                 plan=state["execution_plan"],
                 result=state["execution_result"],
+            )
+        )
+
+        state.setdefault("messages", []).append(
+            AIMessage(
+                content=state["root_cause_analysis"].summary
             )
         )
 

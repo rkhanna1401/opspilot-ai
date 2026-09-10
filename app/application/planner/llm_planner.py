@@ -5,7 +5,7 @@ from app.domain.enums.log_action import LogAction
 from app.domain.enums.tool_type import ToolType
 from app.domain.ports.base_planner import BasePlanner
 from app.domain.ports.base_chat_model import BaseChatModel
-from langchain_core.messages import HumanMessage, SystemMessage
+from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage
 from app.application.planner.planner_prompt import PLANNER_SYSTEM_PROMPT
 import json
 
@@ -25,7 +25,12 @@ class LLMPlanner(BasePlanner):
         self._chat_model = chat_model
 
 
-    def _create_messages(self, user_query: str) -> list:
+    def _create_messages(
+    self,
+    user_query: str,
+    history: list[BaseMessage] | None = None,
+) -> list[BaseMessage]:
+
         """
         Create the messages sent to the LLM.
 
@@ -43,10 +48,18 @@ class LLMPlanner(BasePlanner):
         list
             List of LangChain message objects.
         """
-        return [
+        messages: list[BaseMessage] = [
             SystemMessage(content=PLANNER_SYSTEM_PROMPT),
-            HumanMessage(content=user_query),
         ]
+
+        if history:
+            messages.extend(history)
+
+        messages.append(
+            HumanMessage(content=user_query)
+        )
+
+        return messages
 
 
 
@@ -138,12 +151,21 @@ class LLMPlanner(BasePlanner):
             ) from ex
         
 
-    def create_plan(self, user_query: str) -> ExecutionPlan:
+    def create_plan(
+    self,
+    user_query: str,
+    history: list[BaseMessage] | None = None,
+) -> ExecutionPlan:
         """
         Generate an execution plan for the given user query.
         """
-        messages = self._create_messages(user_query)
+        messages = self._create_messages(
+            user_query,
+            history,
+        )
+
         response = self._call_llm(messages)
+
         return self._parse_plan(response)
     
     def _build_request(self, tool: ToolType, step_input: dict, raw_step: dict,) -> (

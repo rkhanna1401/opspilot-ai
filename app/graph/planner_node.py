@@ -1,5 +1,5 @@
 from app.domain.ports.base_planner import BasePlanner
-from app.graph.rag_state import RAGState
+from langchain_core.messages import HumanMessage
 
 
 class PlannerNode:
@@ -21,12 +21,18 @@ class PlannerNode:
     def __init__(self, planner: BasePlanner):
         self._planner = planner
 
+   
     def __call__(self, state):
 
         state["execution_plan"] = self._planner.create_plan(
-            state["question"]
+            user_query=state["question"],
+            history=state.get("messages"),
+        )
+
+        state.setdefault("messages", []).append(
+            HumanMessage(content=state["question"])
         )
 
         return state
-    
-    
+        
+        

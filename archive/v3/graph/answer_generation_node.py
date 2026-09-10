@@ -17,7 +17,7 @@ class AnswerGenerationNode(BaseNode):
         state: RAGState,
     ) -> RAGState:
 
-        state["answer"] = RootCauseFormatter.format(
+        state["report_summary"] = RootCauseFormatter.format(
             state["root_cause_analysis"],
         )
 
