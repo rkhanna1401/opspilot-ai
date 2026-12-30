@@ -1,0 +1,82 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# No job needs an API key. Actions are pinned to commit SHAs: a tag can be moved, a SHA cannot.
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.11.19"
+          enable-cache: true
+      - run: uv sync --frozen
+      - run: uv run ruff check --output-format=github .
+      - run: uv run ruff format --check .
+      - run: uv run pytest
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+
+  # Breaks real deployments in a fresh k3s cluster and checks that the tools see each fault.
+  cluster:
+    needs: backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.11.19"
+          enable-cache: true
+      - name: Install k3d (checksum verified)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          K3D_VERSION: v5.9.0
+          K3D_SHA256: 06d8f25bc3a971c4eb29e0ff08429b180402db0f4dec838c9eac427e296800a0
+        run: |
+          gh release download "$K3D_VERSION" -R k3d-io/k3d -p k3d-linux-amd64
+          echo "$K3D_SHA256  k3d-linux-amd64" | sha256sum -c -
+          sudo install k3d-linux-amd64 /usr/local/bin/k3d
+      - name: Create the demo
+        run: |
+          k3d cluster create opspilot --image rancher/k3s:v1.35.5-k3s1 --api-port 127.0.0.1:6550
+          kubectl --context k3d-opspilot apply -f demo/broken-deployments.yaml
+      - run: uv sync --frozen
+      - run: uv run pytest -m cluster
+      - name: Show the cluster
+        if: failure()
+        run: |
+          kubectl -n opspilot-demo get pods -o wide
+          kubectl -n opspilot-demo get events --sort-by=.lastTimestamp

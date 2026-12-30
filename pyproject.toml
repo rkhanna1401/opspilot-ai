@@ -1,0 +1,39 @@
+[project]
+name = "opspilot-ai"
+version = "1.0.0"
+description = "Ask why a Kubernetes deployment is failing; get an answer backed by cluster evidence and a runbook"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.138",
+    "kubernetes>=36.0",
+    "langchain-core>=1.4",
+    "langchain-openai>=1.3",
+    "langchain-qdrant>=1.1",
+    "langchain-text-splitters>=1.1",
+    "langgraph>=1.2",
+    "pydantic-settings>=2.14",
+    "uvicorn>=0.49",
+]
+
+[dependency-groups]
+dev = ["httpx>=0.28", "pytest>=9.0", "ruff>=0.15"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["opspilot"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--strict-markers", "-m", "not cluster"]
+markers = ["cluster: reads the demo deployments in a real cluster (no API key needed)"]
+
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "PT", "S"]
+ignore = ["S101"]  # assert is how pytest works

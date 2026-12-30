@@ -1,46 +1,20 @@
-.venv/
-__pycache__/
-*.pyc
+# Secrets and local settings
 .env
-.vscode/
-.idea/
-
-.qdrant/
-
-.pytest_cache/
-
-.coverage
-
-htmlcov/
-
-__pycache__/
-*.py[cod]
 
 # Python
 __pycache__/
 *.py[cod]
-*$py.class
-
-# Virtual Environment
 .venv/
-
-# Pytest
 .pytest_cache/
-
-# Ruff
 .ruff_cache/
 
-# MyPy
-.mypy_cache/
+# Frontend
+node_modules/
+dist/
+*.tsbuildinfo
 
-# Coverage
-.coverage
-htmlcov/
-
-# IDE
+# Editors and OS
 .vscode/
 .idea/
-
-# OS
 .DS_Store
 Thumbs.db

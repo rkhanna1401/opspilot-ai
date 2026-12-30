@@ -1,17 +1,23 @@
-import React from "react";
-import ReactDOM from "react-dom/client";
-import { CssBaseline, ThemeProvider } from "@mui/material";
-
+import { createTheme, CssBaseline, ThemeProvider } from "@mui/material";
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
 import App from "./App";
-import { theme } from "./theme/theme.ts";
 
-import "./index.css";
+const theme = createTheme({
+  palette: {
+    mode: "dark",
+    primary: { main: "#60a5fa" },
+    background: { default: "#0f172a", paper: "#1e293b" },
+  },
+  shape: { borderRadius: 10 },
+  typography: { fontFamily: "'Segoe UI', system-ui, sans-serif" },
+});
 
-ReactDOM.createRoot(document.getElementById("root")!).render(
-    <React.StrictMode>
-        <ThemeProvider theme={theme}>
-            <CssBaseline />
-            <App />
-        </ThemeProvider>
-    </React.StrictMode>
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <ThemeProvider theme={theme}>
+      <CssBaseline />
+      <App />
+    </ThemeProvider>
+  </StrictMode>,
 );

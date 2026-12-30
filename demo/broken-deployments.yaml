@@ -1,0 +1,70 @@
+# Three broken deployments and a healthy one, to investigate:
+#   k3d cluster create opspilot --api-port 127.0.0.1:6550
+#   kubectl --context k3d-opspilot apply -f demo/broken-deployments.yaml
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: opspilot-demo
+---
+# Broken: the image tag does not exist.
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: storefront, namespace: opspilot-demo }
+spec:
+  selector: { matchLabels: { app: storefront } }
+  template:
+    metadata: { labels: { app: storefront } }
+    spec:
+      containers:
+        - name: web
+          image: busybox:1.38.0-does-not-exist
+---
+# Broken: the application exits because a setting is missing. Only the logs say which one.
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: payments-api, namespace: opspilot-demo }
+spec:
+  selector: { matchLabels: { app: payments-api } }
+  template:
+    metadata: { labels: { app: payments-api } }
+    spec:
+      containers:
+        - name: api
+          image: busybox:1.38.0
+          command:
+            - sh
+            - -c
+            - |
+              echo "payments-api starting"
+              echo "FATAL: required setting DATABASE_URL is not set"
+              exit 1
+---
+# Broken: the process needs more memory than its limit.
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: report-worker, namespace: opspilot-demo }
+spec:
+  selector: { matchLabels: { app: report-worker } }
+  template:
+    metadata: { labels: { app: report-worker } }
+    spec:
+      containers:
+        - name: worker
+          image: busybox:1.38.0
+          # tail keeps the "last line" of an endless stream in memory until the kernel stops it.
+          command: ["sh", "-c", "echo 'building monthly report'; exec tail /dev/zero"]
+          resources: { limits: { memory: 32Mi } }
+---
+# Healthy: the agent should say so, not invent a problem.
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: catalog, namespace: opspilot-demo }
+spec:
+  selector: { matchLabels: { app: catalog } }
+  template:
+    metadata: { labels: { app: catalog } }
+    spec:
+      containers:
+        - name: catalog
+          image: busybox:1.38.0
+          command: ["sh", "-c", "echo 'catalog ready'; exec sleep 86400"]
